@@ -1,5 +1,6 @@
 aiogram==3.31.0
 aiohttp-socks==0.10.1
 python-socks[asyncio]>=2.4.3
-SQLAlchemy>=2.0
+SQLAlchemy[asyncio]>=2.0
 aiosqlite>=0.19
+greenlet
