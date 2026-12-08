@@ -7,30 +7,6 @@ import { BottomMenu } from "./components/BottomMenu";
 import RatingPage from "./pages/RatingPage";
 import GamePage from "./pages/GamePage";
 
-interface TelegramUser {
-    id: number;
-    first_name: string;
-    last_name?: string;
-    username?: string;
-    photo_url?: string;
-}
-
-declare global {
-    interface Window {
-        Telegram?: {
-            WebApp: {
-                ready: () => void;
-                expand: () => void;
-                close: () => void;
-                initData: string;
-                initDataUnsafe: {
-                    user?: TelegramUser;
-                };
-            };
-        };
-    }
-}
-
 export default function App() {
     const tg = window.Telegram?.WebApp;
     const user = tg?.initDataUnsafe?.user;
@@ -38,7 +14,7 @@ export default function App() {
     useEffect(() => {
         tg?.ready();
         tg?.expand();
-    }, []);
+    }, [tg]);
 
     return (
         <HashRouter>

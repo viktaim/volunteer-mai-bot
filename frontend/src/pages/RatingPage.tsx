@@ -16,7 +16,7 @@ export default function RatingPage() {
     const [data, setData] = useState<UserData[]>([]);
 
     useEffect(() => {
-        fetch("http://localhost:8080/volunteer_users.json", {signal: new AbortController().signal})
+        fetch("/volunteer_users.json", {signal: new AbortController().signal})
             .then((response) => response.json())
             .then((data) => setData(data));
     }, []); 

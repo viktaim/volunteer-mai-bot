@@ -5,6 +5,7 @@ import os
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from html import escape
+from urllib.parse import urlsplit
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.exceptions import TelegramAPIError
@@ -16,6 +17,7 @@ from aiogram.types import (
     KeyboardButton,
     Message,
     ReplyKeyboardMarkup,
+    WebAppInfo,
 )
 from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
@@ -47,13 +49,19 @@ from services import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 PROXY_URL = os.getenv("PROXY_URL") or None
+WEBAPP_URL = os.getenv("WEBAPP_URL", "").strip()
 
 if not BOT_TOKEN:
     raise SystemExit("BOT_TOKEN не задан. Проверь .env")
 
+if WEBAPP_URL:
+    parsed_webapp_url = urlsplit(WEBAPP_URL)
+    if parsed_webapp_url.scheme != "https" or not parsed_webapp_url.hostname:
+        raise SystemExit("WEBAPP_URL должен быть абсолютным HTTPS URL")
+
 
 # Публичный адрес API для ссылок на аватары. Если не задан, берётся из запроса.
-API_BASE_URL = os.getenv("API_BASE_URL")
+API_BASE_URL = os.getenv("API_BASE_URL") or WEBAPP_URL or None
 API_PORT = int(os.getenv("API_PORT", "8080"))
 
 logging.basicConfig(level=logging.INFO)
@@ -68,14 +76,26 @@ bot = Bot(
 dp = Dispatcher()
 
 
-main_kb = ReplyKeyboardMarkup(
-    keyboard=[
-        [KeyboardButton(text="📅 Мероприятия"),
-         KeyboardButton(text="📋 Мои записи")],
-        [KeyboardButton(text="⚙️ Настройки")],
-    ],
-    resize_keyboard=True
-)
+main_keyboard = [
+    [KeyboardButton(text="📅 Мероприятия"),
+     KeyboardButton(text="📋 Мои записи")],
+    [KeyboardButton(text="⚙️ Настройки")],
+]
+main_kb = ReplyKeyboardMarkup(keyboard=main_keyboard, resize_keyboard=True)
+webapp_kb: ReplyKeyboardMarkup | None = None
+if WEBAPP_URL:
+    webapp_kb = ReplyKeyboardMarkup(
+        keyboard=[
+            *main_keyboard,
+            [
+                KeyboardButton(
+                    text="🌐 Открыть приложение",
+                    web_app=WebAppInfo(url=WEBAPP_URL),
+                )
+            ],
+        ],
+        resize_keyboard=True,
+    )
 
 
 # ---------- Регистрация по Telegram ID ----------
@@ -91,7 +111,12 @@ async def cmd_start(message: Message):
         text = f"Привет, {name}! Вы зарегистрированы как волонтёр 🎉"
     else:
         text = f"С возвращением, {name}! 👋"
-    await message.answer(text, reply_markup=main_kb)
+    reply_markup = (
+        webapp_kb
+        if message.chat.type == "private" and webapp_kb is not None
+        else main_kb
+    )
+    await message.answer(text, reply_markup=reply_markup)
 
 
 # ---------- Список мероприятий ----------
