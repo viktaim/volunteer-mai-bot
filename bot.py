@@ -353,7 +353,7 @@ async def cmd_score(message: Message, command: CommandObject):
 
 @dp.message(F.text == "⚙️ Настройки")
 async def open_settings(message: Message):
-    await message.answer("Тут будут настройки")
+    await message.answer("Тут будут настройкии")
 
 
 async def main():
