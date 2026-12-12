@@ -1,20 +1,31 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
 import { BottomMenu } from "./components/BottomMenu";
 import RatingPage from "./pages/RatingPage";
 import GamePage from "./pages/GamePage";
+import { getTelegramUser } from "./telegram";
 
 export default function App() {
     const tg = window.Telegram?.WebApp;
-    const user = tg?.initDataUnsafe?.user;
+    const [user, setUser] = useState(getTelegramUser);
 
     useEffect(() => {
         tg?.ready();
         tg?.expand();
-    }, [tg]);
+
+        if (!user) {
+            const interval = window.setInterval(() => {
+                const telegramUser = getTelegramUser();
+                if (telegramUser) {
+                    setUser(telegramUser);
+                }
+            }, 100);
+            return () => window.clearInterval(interval);
+        }
+    }, [tg, user]);
 
     return (
         <HashRouter>
