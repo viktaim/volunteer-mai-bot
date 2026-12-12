@@ -24,6 +24,33 @@ declare global {
     }
 }
 
+export function getTelegramUser(): TelegramUser | undefined {
+    const tg = window.Telegram?.WebApp;
+    if (!tg) return undefined;
+
+    if (tg.initDataUnsafe?.user) {
+        return tg.initDataUnsafe.user;
+    }
+
+    if (!tg.initData) return undefined;
+
+    try {
+        const userValue = new URLSearchParams(tg.initData).get("user");
+        if (!userValue) return undefined;
+        const user = JSON.parse(userValue) as Partial<TelegramUser>;
+        if (
+            typeof user.id !== "number"
+            || !Number.isInteger(user.id)
+            || typeof user.first_name !== "string"
+        ) {
+            return undefined;
+        }
+        return user as TelegramUser;
+    } catch {
+        return undefined;
+    }
+}
+
 export async function apiRequest<T>(
     path: string,
     options: RequestInit = {},
