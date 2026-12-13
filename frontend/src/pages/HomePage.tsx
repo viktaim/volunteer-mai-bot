@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import EventNode from "../components/EventNode";
 import ProfileNode from "../components/ProfileNode";
+import Skeleton from "../components/Skeleton";
 import { apiRequest, type TelegramUser } from "../telegram";
 
 interface EventData {
@@ -102,9 +103,17 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
         <div className="flex flex-col items-start gap-6">
             <h1 className="text-xl text-white">Ваш профиль</h1>
 
-            <ProfileNode user={profileUser} />
+            {dashboard === null && !requestError ? (
+                <div className="flex w-full items-center gap-3 rounded-4xl bg-sec p-4">
+                    <Skeleton className="size-12 shrink-0 rounded-full" />
+                    <Skeleton className="h-5 w-36" />
+                    <Skeleton className="ml-auto size-10 rounded-xl" />
+                </div>
+            ) : (
+                <ProfileNode user={profileUser} />
+            )}
 
-            {dashboard && (
+            {dashboard ? (
                 <div className="flex w-full flex-col gap-3 text-white">
                     <section className="flex min-w-0 items-center justify-between gap-4 rounded-2xl bg-sec p-4">
                         <div>
@@ -135,7 +144,23 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
                         </div>
                     </section>
                 </div>
-            )}
+            ) : !requestError ? (
+                <div className="flex w-full flex-col gap-3">
+                    <div className="rounded-2xl bg-sec p-4">
+                        <div className="flex items-center justify-between">
+                            <Skeleton className="h-10 w-24" />
+                            <Skeleton className="h-8 w-28" />
+                        </div>
+                    </div>
+                    <div className="rounded-2xl bg-sec p-4">
+                        <Skeleton className="h-4 w-36" />
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                            <Skeleton className="h-20 rounded-xl" />
+                            <Skeleton className="h-20 rounded-xl" />
+                        </div>
+                    </div>
+                </div>
+            ) : null}
 
             {dashboard?.is_admin && (
                 <Link
@@ -154,7 +179,21 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
                 {requestError ? (
                     <p role="alert" className="text-white">{requestError}</p>
                 ) : events === null ? (
-                    <p className="text-white">Загрузка...</p>
+                    <div className="flex flex-col">
+                        {[0, 1, 2].map((item) => (
+                            <div key={item} className="flex flex-col gap-3 border-y border-sec p-3">
+                                <div className="flex items-center gap-3">
+                                    <Skeleton className="h-10 w-20" />
+                                    <Skeleton className="h-5 w-40" />
+                                    <Skeleton className="ml-auto size-10 rounded-xl" />
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-9 w-28 rounded-xl" />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 ) : events.length ? (
                     events.map((event) => (
                         <EventNode
