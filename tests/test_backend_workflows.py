@@ -721,6 +721,30 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(event_data["auto_announce"])
                 self.assertEqual(event_data["areas"], ["charity"])
 
+                admin_events = await client.get(
+                    "/api/v1/admin/events",
+                    headers={"Authorization": f"tma {init_data}"},
+                )
+                self.assertEqual(admin_events.status, 200)
+                admin_event_data = (await admin_events.json())[0]
+                self.assertEqual(admin_event_data["event_id"], event_data["event_id"])
+                self.assertEqual(admin_event_data["organizer_telegram_id"], 808)
+
+                admin_dashboard = await client.get(
+                    "/api/v1/me/dashboard",
+                    headers={"Authorization": f"tma {init_data}"},
+                )
+                self.assertTrue((await admin_dashboard.json())["is_admin"])
+
+                volunteer_init_data = _signed_init_data(
+                    {"id": 809, "first_name": "Volunteer"}, token
+                )
+                forbidden_events = await client.get(
+                    "/api/v1/admin/events",
+                    headers={"Authorization": f"tma {volunteer_init_data}"},
+                )
+                self.assertEqual(forbidden_events.status, 403)
+
                 async with self.session_factory() as session:
                     self.assertEqual(
                         await session.scalar(
