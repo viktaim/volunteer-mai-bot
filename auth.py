@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl
 
 ADMIN_IDS = {
     int(value.strip())
-    for value in os.getenv("ADMIN_IDS", "123456789").split(",")
+    for value in os.getenv("ADMIN_IDS", "").split(",")
     if value.strip()
 }
 

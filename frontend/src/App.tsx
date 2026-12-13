@@ -7,6 +7,7 @@ import { BottomMenu } from "./components/BottomMenu";
 import RatingPage from "./pages/RatingPage";
 import GamePage from "./pages/GamePage";
 import SettingsPage from "./pages/SettingsPage";
+import AdminPage from "./pages/AdminPage";
 import { getTelegramUser } from "./telegram";
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
                             <Route path="/game" element={<GamePage />} />
                             <Route path="/rating" element={<RatingPage />} />
                             <Route path="/settings" element={<SettingsPage />} />
+                            <Route path="/admin" element={<AdminPage />} />
                         </Routes>
                     </div>
 

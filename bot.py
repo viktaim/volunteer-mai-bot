@@ -231,9 +231,6 @@ async def build_my_events_page(
     buttons = []
     if not page_events:
         text = "📋 <b>Мои записи</b>\n\nУ вас нет будущих записей."
-        buttons.append([
-            InlineKeyboardButton(text="📅 Мероприятия", callback_data="nav:events")
-        ])
     else:
         lines = ["📋 <b>Мои записи</b>"]
         for event in page_events:

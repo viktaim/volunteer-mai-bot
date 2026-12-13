@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import EventNode from "../components/EventNode";
 import ProfileNode from "../components/ProfileNode";
@@ -15,6 +16,7 @@ interface EventData {
 }
 
 interface DashboardData {
+    is_admin: boolean;
     profile: {
         username: string | null;
         first_name: string;
@@ -133,6 +135,15 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
                         </div>
                     </section>
                 </div>
+            )}
+
+            {dashboard?.is_admin && (
+                <Link
+                    to="/admin"
+                    className="w-full rounded-2xl border border-white/15 bg-sec px-4 py-3 text-center text-sm text-white"
+                >
+                    Управление волонтёрским проектом
+                </Link>
             )}
 
             <div className="w-full">

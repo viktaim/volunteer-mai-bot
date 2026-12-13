@@ -534,6 +534,7 @@ async def miniapp_dashboard(request: web.Request):
         await db.commit()
 
     return web.json_response({
+        "is_admin": user.telegram_id in ADMIN_IDS,
         "profile": {
             "telegram_id": user.telegram_id,
             "username": user.username,
@@ -742,6 +743,34 @@ async def miniapp_events(request: web.Request):
             _event_data(event, count, event.id in registered_ids)
             for event, count in events
         ]
+    return web.json_response(data)
+
+
+async def miniapp_admin_events(request: web.Request):
+    async with Session() as db:
+        user = await _current_user(request, db)
+        if user.telegram_id not in ADMIN_IDS:
+            raise web.HTTPForbidden(text="Only administrators can view admin events")
+        rows = await db.execute(
+            select(Event, func.count(Registration.id), User.telegram_id)
+            .outerjoin(Registration, Registration.event_id == Event.id)
+            .outerjoin(User, User.id == Event.organizer_user_id)
+            .group_by(Event.id, User.telegram_id)
+            .order_by(Event.starts_at)
+        )
+        data = []
+        for event, registrations, organizer_telegram_id in rows:
+            event_data = _event_data(event, registrations, False)
+            event_data.update({
+                "organizer_telegram_id": organizer_telegram_id,
+                "announcement_at": (
+                    event.announcement_at.isoformat()
+                    if event.announcement_at
+                    else None
+                ),
+                "announcement_text": event.announcement_text,
+            })
+            data.append(event_data)
     return web.json_response(data)
 
 
@@ -1371,6 +1400,7 @@ def create_api_app(bot: Bot, base_url: str | None = None) -> web.Application:
     app.router.add_get("/api/v1/me/activity", miniapp_activity)
     app.router.add_get("/api/v1/me/export", miniapp_export_data)
     app.router.add_get("/api/v1/events", miniapp_events)
+    app.router.add_get("/api/v1/admin/events", miniapp_admin_events)
     app.router.add_post("/api/v1/events", miniapp_create_event)
     app.router.add_get("/api/v1/events/{event_id:\\d+}", miniapp_event)
     app.router.add_get("/api/v1/me/registrations", miniapp_my_registrations)
