@@ -56,11 +56,11 @@ const weekdays = [
 ];
 
 const inputClass =
-    "w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-white";
+    "box-border min-w-0 max-w-full w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
-        <section className="w-full rounded-2xl bg-sec p-4 text-white">
+        <section className="min-w-0 w-full rounded-2xl bg-sec p-3 text-white sm:p-4">
             <h2 className="mb-4 text-lg font-medium">{title}</h2>
             <div className="flex flex-col gap-4">{children}</div>
         </section>
@@ -77,14 +77,14 @@ function CheckOption({
     onChange: (checked: boolean) => void;
 }) {
     return (
-        <label className="flex items-center gap-3 text-sm">
+        <label className="flex min-w-0 items-center gap-2 text-sm sm:gap-3">
             <input
                 type="checkbox"
                 checked={checked}
                 onChange={(event) => onChange(event.target.checked)}
-                className="size-4 accent-pink-300"
+                className="size-4 shrink-0 accent-blue-300"
             />
-            <span>{label}</span>
+            <span className="min-w-0 break-words">{label}</span>
         </label>
     );
 }
@@ -196,7 +196,7 @@ export default function SettingsPage() {
     }
 
     return (
-        <div className="flex flex-col items-start gap-5 pb-4 text-white">
+        <div className="flex min-w-0 flex-col items-start gap-5 pb-4 text-white">
             <button
                 type="button"
                 onClick={() => navigate("/")}
@@ -206,7 +206,7 @@ export default function SettingsPage() {
             </button>
             <h1 className="text-xl">Настройки профиля</h1>
 
-            <form onSubmit={saveSettings} className="flex w-full flex-col gap-4">
+            <form onSubmit={saveSettings} className="flex min-w-0 w-full flex-col gap-4">
                 <Section title="Основные">
                     <label className="flex flex-col gap-2 text-sm">
                         Язык уведомлений
@@ -285,7 +285,7 @@ export default function SettingsPage() {
                             ))}
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="flex flex-col gap-2 text-sm">
                             Удобное время с
                             <input
@@ -419,7 +419,7 @@ export default function SettingsPage() {
                         )}
                     />
                     {settings.default_reminder_before && (
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
                             {(["days", "hours", "minutes"] as const).map((unit) => (
                                 <label key={unit} className="flex flex-col gap-2 text-sm">
                                     {unit === "days" ? "Дни" : unit === "hours" ? "Часы" : "Минуты"}
