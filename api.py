@@ -185,12 +185,6 @@ def _event_data(event: Event, registrations: int, registered: bool) -> dict:
     }
 
 
-def _datetime_data(value: datetime) -> str:
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=timezone.utc)
-    return value.isoformat()
-
-
 def _parse_datetime(value: object, field: str) -> datetime:
     if not isinstance(value, str):
         raise web.HTTPBadRequest(text=f"{field} must be an ISO datetime string")
@@ -770,7 +764,7 @@ async def miniapp_admin_events(request: web.Request):
             event_data.update({
                 "organizer_telegram_id": organizer_telegram_id,
                 "announcement_at": (
-                    _datetime_data(event.announcement_at)
+                    event.announcement_at.isoformat()
                     if event.announcement_at
                     else None
                 ),
@@ -1274,7 +1268,6 @@ async def miniapp_event_hours(request: web.Request):
             {
                 "telegram_id": user.telegram_id,
                 "first_name": user.first_name,
-                "username": user.username,
                 "hours_minutes": record.hours_minutes
                 if record and record.status == "approved"
                 else None,

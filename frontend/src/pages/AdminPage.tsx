@@ -39,7 +39,6 @@ interface ParticipantsData {
     participants: {
         telegram_id: number;
         first_name: string;
-        username: string | null;
         hours_minutes: number | null;
         approved: boolean;
     }[];
@@ -59,9 +58,7 @@ const areas = [
 ];
 
 const inputClass =
-    "box-border min-w-0 max-w-full w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
-const dateTimeInputClass =
-    `${inputClass} min-h-11 [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left`;
+    "box-border min-w-0 w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
 const buttonClass =
     "rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm text-white disabled:opacity-50";
 
@@ -83,16 +80,10 @@ function emptyEventForm(): EventForm {
 
 function toLocalDateTime(value: string | null | undefined): string {
     if (!value) return "";
-    const date = new Date(parseApiDate(value));
+    const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
     const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return localDate.toISOString().slice(0, 16);
-}
-
-function parseApiDate(value: string): string {
-    return /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(value)
-        ? `${value}Z`
-        : value;
 }
 
 function toIsoDateTime(value: string): string | null {
@@ -102,7 +93,7 @@ function toIsoDateTime(value: string): string | null {
 }
 
 function formatDate(value: string): string {
-    return new Date(parseApiDate(value)).toLocaleString("ru-RU", {
+    return new Date(value).toLocaleString("ru-RU", {
         dateStyle: "medium",
         timeStyle: "short",
     });
@@ -110,51 +101,6 @@ function formatDate(value: string): string {
 
 function getErrorMessage(error: unknown): string {
     return error instanceof Error ? error.message : "Не удалось выполнить запрос.";
-}
-
-function AdminPageSkeleton() {
-    return (
-        <div
-            role="status"
-            aria-label="Загрузка панели администратора"
-            className="flex min-w-0 animate-pulse flex-col gap-5 pb-4"
-        >
-            <div className="h-5 w-24 rounded bg-white/10" />
-            <div className="h-7 w-48 rounded bg-white/15" />
-            <div className="grid grid-cols-3 gap-2">
-                {[0, 1, 2].map((item) => (
-                    <div key={item} className="h-9 rounded-xl bg-white/10" />
-                ))}
-            </div>
-            <div className="flex flex-col gap-4 rounded-2xl bg-sec p-4">
-                <div className="h-6 w-40 rounded bg-white/15" />
-                {[0, 1, 2, 3].map((item) => (
-                    <div key={item} className="flex flex-col gap-2">
-                        <div className="h-4 w-28 rounded bg-white/10" />
-                        <div className="h-11 rounded-xl bg-white/10" />
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-function ParticipantsSkeleton() {
-    return (
-        <div
-            role="status"
-            aria-label="Загрузка участников"
-            className="mt-4 flex animate-pulse flex-col gap-3"
-        >
-            {[0, 1, 2].map((item) => (
-                <div key={item} className="flex flex-col gap-3 rounded-xl bg-black/10 p-3">
-                    <div className="h-5 w-36 rounded bg-white/15" />
-                    <div className="h-4 w-44 rounded bg-white/10" />
-                    <div className="h-9 rounded-xl bg-white/10" />
-                </div>
-            ))}
-        </div>
-    );
 }
 
 export default function AdminPage() {
@@ -493,7 +439,7 @@ export default function AdminPage() {
     }
 
     if (access === "loading") {
-        return <AdminPageSkeleton />;
+        return <p className="text-white">Загрузка панели администратора…</p>;
     }
     if (access === "denied") {
         return (
@@ -552,7 +498,7 @@ export default function AdminPage() {
                             <label className="flex flex-col gap-2 text-sm">
                                 Название
                                 <input
-                                    className={dateTimeInputClass}
+                                    className={inputClass}
                                     maxLength={200}
                                     required
                                     value={eventForm.title}
@@ -565,7 +511,7 @@ export default function AdminPage() {
                             <label className="flex flex-col gap-2 text-sm">
                                 Дата и время
                                 <input
-                                    className={dateTimeInputClass}
+                                    className={inputClass}
                                     type="datetime-local"
                                     required
                                     value={eventForm.date}
@@ -578,7 +524,7 @@ export default function AdminPage() {
                             <label className="flex flex-col gap-2 text-sm">
                                 Описание
                                 <textarea
-                                    className={dateTimeInputClass}
+                                    className={inputClass}
                                     rows={3}
                                     value={eventForm.description}
                                     onChange={(event) => setEventForm({
@@ -816,7 +762,7 @@ export default function AdminPage() {
                         <p role="alert" className="mt-3 text-sm text-red-200">{participantsError}</p>
                     )}
                     {orderedEvents.length > 0 && !currentParticipants && !participantsError ? (
-                        <ParticipantsSkeleton />
+                        <p className="mt-3 text-sm text-white/70">Загрузка участников…</p>
                     ) : currentParticipants?.participants.length ? (
                         <div className="mt-4 flex flex-col gap-3">
                             {currentParticipants.participants.map((participant) => (
@@ -825,11 +771,7 @@ export default function AdminPage() {
                                     className="flex min-w-0 flex-col gap-3 rounded-xl bg-black/10 p-3"
                                 >
                                     <div>
-                                        <p className="font-medium">
-                                            {participant.username
-                                                ? `@${participant.username}`
-                                                : participant.first_name}
-                                        </p>
+                                        <p className="font-medium">{participant.first_name}</p>
                                         <p className="text-xs text-white/60">
                                             {participant.approved
                                                 ? `Подтверждено: ${(participant.hours_minutes ?? 0) / 60} ч`
