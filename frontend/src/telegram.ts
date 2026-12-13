@@ -16,6 +16,9 @@ interface TelegramWebApp {
     };
 }
 
+const INIT_DATA_STORAGE_KEY = "telegram-mini-app-init-data";
+let cachedInitData: string | undefined;
+
 declare global {
     interface Window {
         Telegram?: {
@@ -24,18 +27,55 @@ declare global {
     }
 }
 
+export function getTelegramInitData(): string | undefined {
+    const sdkInitData = window.Telegram?.WebApp?.initData;
+    if (sdkInitData) return sdkInitData;
+    if (cachedInitData) return cachedInitData;
+
+    try {
+        return window.sessionStorage.getItem(INIT_DATA_STORAGE_KEY) || undefined;
+    } catch (error) {
+        console.error("Could not read cached Telegram Mini App initData.", error);
+        return undefined;
+    }
+}
+
+export function initializeTelegramLaunchData(): void {
+    const launchParams = new URLSearchParams(window.location.hash.slice(1));
+    const initData = window.Telegram?.WebApp?.initData
+        || launchParams.get("tgWebAppData")
+        || undefined;
+
+    if (initData) {
+        cachedInitData = initData;
+        try {
+            window.sessionStorage.setItem(INIT_DATA_STORAGE_KEY, initData);
+        } catch (error) {
+            console.error("Could not cache Telegram Mini App initData.", error);
+        }
+    }
+
+    if (launchParams.has("tgWebAppData")) {
+        window.history.replaceState(
+            window.history.state,
+            "",
+            `${window.location.pathname}${window.location.search}#/`,
+        );
+    }
+}
+
 export function getTelegramUser(): TelegramUser | undefined {
     const tg = window.Telegram?.WebApp;
-    if (!tg) return undefined;
 
-    if (tg.initDataUnsafe?.user) {
+    if (tg?.initDataUnsafe?.user) {
         return tg.initDataUnsafe.user;
     }
 
-    if (!tg.initData) return undefined;
+    const initData = getTelegramInitData();
+    if (!initData) return undefined;
 
     try {
-        const userValue = new URLSearchParams(tg.initData).get("user");
+        const userValue = new URLSearchParams(initData).get("user");
         if (!userValue) return undefined;
         const user = JSON.parse(userValue) as Partial<TelegramUser>;
         if (
@@ -55,7 +95,7 @@ export async function apiRequest<T>(
     path: string,
     options: RequestInit = {},
 ): Promise<T> {
-    const initData = window.Telegram?.WebApp?.initData;
+    const initData = getTelegramInitData();
     if (!initData) {
         throw new Error("Откройте приложение через Telegram.");
     }

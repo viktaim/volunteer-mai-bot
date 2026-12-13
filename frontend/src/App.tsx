@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
 import { BottomMenu } from "./components/BottomMenu";
@@ -28,7 +28,7 @@ export default function App() {
     }, [tg, user]);
 
     return (
-        <BrowserRouter>
+        <HashRouter>
             <main className="min-h-svh w-full bg-prim font-rubik">
                 <div className="mx-auto flex min-h-svh w-full max-w-md flex-col px-8 pt-8">
                     <div className="flex-1">
@@ -44,6 +44,6 @@ export default function App() {
                     </div>
                 </div>
             </main>
-        </BrowserRouter>
+        </HashRouter>
     );
 }
