@@ -61,7 +61,7 @@ const areas = [
 const inputClass =
     "box-border min-w-0 max-w-full w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
 const dateTimeInputClass =
-    `${inputClass} admin-datetime min-h-11 [color-scheme:dark]`;
+    `${inputClass} min-h-11 [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left`;
 const buttonClass =
     "rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm text-white disabled:opacity-50";
 
@@ -117,21 +117,21 @@ function AdminPageSkeleton() {
         <div
             role="status"
             aria-label="Загрузка панели администратора"
-            className="flex min-w-0 flex-col gap-5 pb-4"
+            className="flex min-w-0 animate-pulse flex-col gap-5 pb-4"
         >
-            <div className="admin-skeleton h-5 w-24 rounded" />
-            <div className="admin-skeleton h-7 w-48 rounded" />
+            <div className="h-5 w-24 rounded bg-white/10" />
+            <div className="h-7 w-48 rounded bg-white/15" />
             <div className="grid grid-cols-3 gap-2">
                 {[0, 1, 2].map((item) => (
-                    <div key={item} className="admin-skeleton h-9 rounded-xl" />
+                    <div key={item} className="h-9 rounded-xl bg-white/10" />
                 ))}
             </div>
             <div className="flex flex-col gap-4 rounded-2xl bg-sec p-4">
-                <div className="admin-skeleton h-6 w-40 rounded" />
+                <div className="h-6 w-40 rounded bg-white/15" />
                 {[0, 1, 2, 3].map((item) => (
                     <div key={item} className="flex flex-col gap-2">
-                        <div className="admin-skeleton h-4 w-28 rounded" />
-                        <div className="admin-skeleton h-11 rounded-xl" />
+                        <div className="h-4 w-28 rounded bg-white/10" />
+                        <div className="h-11 rounded-xl bg-white/10" />
                     </div>
                 ))}
             </div>
@@ -144,13 +144,13 @@ function ParticipantsSkeleton() {
         <div
             role="status"
             aria-label="Загрузка участников"
-            className="mt-4 flex flex-col gap-3"
+            className="mt-4 flex animate-pulse flex-col gap-3"
         >
             {[0, 1, 2].map((item) => (
                 <div key={item} className="flex flex-col gap-3 rounded-xl bg-black/10 p-3">
-                    <div className="admin-skeleton h-5 w-36 rounded" />
-                    <div className="admin-skeleton h-4 w-44 rounded" />
-                    <div className="admin-skeleton h-9 rounded-xl" />
+                    <div className="h-5 w-36 rounded bg-white/15" />
+                    <div className="h-4 w-44 rounded bg-white/10" />
+                    <div className="h-9 rounded-xl bg-white/10" />
                 </div>
             ))}
         </div>
@@ -549,10 +549,10 @@ export default function AdminPage() {
                             {editingEventId === null ? "Создать мероприятие" : "Изменить мероприятие"}
                         </h2>
                         <form className="flex min-w-0 flex-col gap-4" onSubmit={saveEvent}>
-                            <label className="flex min-w-0 flex-col gap-2 text-sm">
+                            <label className="flex flex-col gap-2 text-sm">
                                 Название
                                 <input
-                                    className={inputClass}
+                                    className={dateTimeInputClass}
                                     maxLength={200}
                                     required
                                     value={eventForm.title}
@@ -562,7 +562,7 @@ export default function AdminPage() {
                                     })}
                                 />
                             </label>
-                            <label className="flex min-w-0 flex-col gap-2 text-sm">
+                            <label className="flex flex-col gap-2 text-sm">
                                 Дата и время
                                 <input
                                     className={dateTimeInputClass}
@@ -575,10 +575,10 @@ export default function AdminPage() {
                                     })}
                                 />
                             </label>
-                            <label className="flex min-w-0 flex-col gap-2 text-sm">
+                            <label className="flex flex-col gap-2 text-sm">
                                 Описание
                                 <textarea
-                                    className={inputClass}
+                                    className={dateTimeInputClass}
                                     rows={3}
                                     value={eventForm.description}
                                     onChange={(event) => setEventForm({
@@ -587,7 +587,7 @@ export default function AdminPage() {
                                     })}
                                 />
                             </label>
-                            <label className="flex min-w-0 flex-col gap-2 text-sm">
+                            <label className="flex flex-col gap-2 text-sm">
                                 Место
                                 <input
                                     className={inputClass}
@@ -600,7 +600,7 @@ export default function AdminPage() {
                                 />
                             </label>
                             <div className="grid grid-cols-2 gap-3">
-                                <label className="flex min-w-0 flex-col gap-2 text-sm">
+                                <label className="flex flex-col gap-2 text-sm">
                                     Лимит участников
                                     <input
                                         className={inputClass}
@@ -615,7 +615,7 @@ export default function AdminPage() {
                                         })}
                                     />
                                 </label>
-                                <label className="flex min-w-0 flex-col gap-2 text-sm">
+                                <label className="flex flex-col gap-2 text-sm">
                                     Часы за участие
                                     <input
                                         className={inputClass}
@@ -630,7 +630,7 @@ export default function AdminPage() {
                                     />
                                 </label>
                             </div>
-                            <label className="flex min-w-0 flex-col gap-2 text-sm">
+                            <label className="flex flex-col gap-2 text-sm">
                                 Telegram ID организатора (необязательно)
                                 <input
                                     className={inputClass}
@@ -680,10 +680,10 @@ export default function AdminPage() {
                                 </label>
                                 {eventForm.auto_announce && (
                                     <div className="mt-3 flex flex-col gap-3">
-                                        <label className="flex min-w-0 flex-col gap-2 text-sm">
+                                        <label className="flex flex-col gap-2 text-sm">
                                             Время отправки
                                             <input
-                                                className={dateTimeInputClass}
+                                                className={inputClass}
                                                 type="datetime-local"
                                                 required
                                                 value={eventForm.announcement_at}
@@ -693,7 +693,7 @@ export default function AdminPage() {
                                                 })}
                                             />
                                         </label>
-                                        <label className="flex min-w-0 flex-col gap-2 text-sm">
+                                        <label className="flex flex-col gap-2 text-sm">
                                             Текст анонса (необязательно)
                                             <textarea
                                                 className={inputClass}
@@ -781,7 +781,7 @@ export default function AdminPage() {
             {activeTab === "hours" && (
                 <section className="min-w-0 rounded-2xl bg-sec p-4">
                     <h2 className="mb-3 text-lg">Подтверждение часов</h2>
-                    <label className="flex min-w-0 flex-col gap-2 text-sm">
+                    <label className="flex flex-col gap-2 text-sm">
                         Мероприятие
                         <select
                             className={inputClass}
@@ -847,7 +847,7 @@ export default function AdminPage() {
                                         </button>
                                     ) : (
                                         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-                                            <label className="flex min-w-0 flex-col gap-2 text-xs">
+                                            <label className="flex flex-col gap-2 text-xs">
                                                 Часы
                                                 <input
                                                     className={inputClass}
@@ -886,7 +886,7 @@ export default function AdminPage() {
                 <section className="min-w-0 rounded-2xl bg-sec p-4">
                     <h2 className="mb-3 text-lg">Рассылка и напоминания</h2>
                     <form className="flex min-w-0 flex-col gap-4" onSubmit={sendBroadcast}>
-                        <label className="flex min-w-0 flex-col gap-2 text-sm">
+                        <label className="flex flex-col gap-2 text-sm">
                             Кому отправить
                             <select
                                 className={inputClass}
@@ -901,7 +901,7 @@ export default function AdminPage() {
                         </label>
                         {audience === "event_registrants" && (
                             <>
-                                <label className="flex min-w-0 flex-col gap-2 text-sm">
+                                <label className="flex flex-col gap-2 text-sm">
                                     Мероприятие
                                     <select
                                         className={inputClass}
@@ -922,17 +922,17 @@ export default function AdminPage() {
                                 </p>
                             </>
                         )}
-                        <label className="flex min-w-0 flex-col gap-2 text-sm">
+                        <label className="flex flex-col gap-2 text-sm">
                             Время отправки{audience === "event_registrants" ? "" : " (пусто — отправить сейчас)"}
                             <input
-                                className={dateTimeInputClass}
+                                className={inputClass}
                                 type="datetime-local"
                                 required={audience === "event_registrants"}
                                 value={broadcastAt}
                                 onChange={(event) => setBroadcastAt(event.target.value)}
                             />
                         </label>
-                        <label className="flex min-w-0 flex-col gap-2 text-sm">
+                        <label className="flex flex-col gap-2 text-sm">
                             Текст сообщения
                             <textarea
                                 className={inputClass}
