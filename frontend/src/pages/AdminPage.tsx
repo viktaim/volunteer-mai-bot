@@ -38,6 +38,7 @@ interface ParticipantsData {
     volunteer_minutes: number;
     participants: {
         telegram_id: number;
+        username: string | null;
         first_name: string;
         hours_minutes: number | null;
         approved: boolean;
@@ -58,7 +59,7 @@ const areas = [
 ];
 
 const inputClass =
-    "box-border min-w-0 w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
+    "box-border min-w-0 w-full max-w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
 const buttonClass =
     "rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm text-white disabled:opacity-50";
 
@@ -80,10 +81,15 @@ function emptyEventForm(): EventForm {
 
 function toLocalDateTime(value: string | null | undefined): string {
     if (!value) return "";
-    const date = new Date(value);
+    const date = parseApiDateTime(value);
     if (Number.isNaN(date.getTime())) return "";
     const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
     return localDate.toISOString().slice(0, 16);
+}
+
+function parseApiDateTime(value: string): Date {
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value);
+    return new Date(hasTimezone ? value : `${value}Z`);
 }
 
 function toIsoDateTime(value: string): string | null {
@@ -93,7 +99,7 @@ function toIsoDateTime(value: string): string | null {
 }
 
 function formatDate(value: string): string {
-    return new Date(value).toLocaleString("ru-RU", {
+    return parseApiDateTime(value).toLocaleString("ru-RU", {
         dateStyle: "medium",
         timeStyle: "short",
     });
@@ -456,7 +462,7 @@ export default function AdminPage() {
     }
 
     return (
-        <div className="flex min-w-0 flex-col gap-5 pb-4 text-white">
+        <div className="flex w-full min-w-0 max-w-full flex-col gap-5 pb-4 text-white">
             <button type="button" className="self-start text-sm text-white/75" onClick={() => navigate("/")}>
                 ← Профиль
             </button>
@@ -490,11 +496,11 @@ export default function AdminPage() {
 
             {activeTab === "events" && (
                 <>
-                    <section className="min-w-0 rounded-2xl bg-sec p-4">
+                    <section className="w-full min-w-0 max-w-full rounded-2xl bg-sec p-4">
                         <h2 className="mb-4 text-lg">
                             {editingEventId === null ? "Создать мероприятие" : "Изменить мероприятие"}
                         </h2>
-                        <form className="flex min-w-0 flex-col gap-4" onSubmit={saveEvent}>
+                        <form className="flex w-full min-w-0 max-w-full flex-col gap-4" onSubmit={saveEvent}>
                             <label className="flex flex-col gap-2 text-sm">
                                 Название
                                 <input
@@ -675,7 +681,7 @@ export default function AdminPage() {
                         </form>
                     </section>
 
-                    <section className="min-w-0 rounded-2xl bg-sec p-4">
+                    <section className="w-full min-w-0 max-w-full rounded-2xl bg-sec p-4">
                         <h2 className="mb-3 text-lg">Мероприятия</h2>
                         {orderedEvents.length ? (
                             <div className="flex flex-col gap-3">
@@ -725,7 +731,7 @@ export default function AdminPage() {
             )}
 
             {activeTab === "hours" && (
-                <section className="min-w-0 rounded-2xl bg-sec p-4">
+                <section className="w-full min-w-0 max-w-full rounded-2xl bg-sec p-4">
                     <h2 className="mb-3 text-lg">Подтверждение часов</h2>
                     <label className="flex flex-col gap-2 text-sm">
                         Мероприятие
@@ -771,7 +777,11 @@ export default function AdminPage() {
                                     className="flex min-w-0 flex-col gap-3 rounded-xl bg-black/10 p-3"
                                 >
                                     <div>
-                                        <p className="font-medium">{participant.first_name}</p>
+                                        <p className="break-words font-medium">
+                                            {participant.username
+                                                ? `@${participant.username}`
+                                                : participant.first_name}
+                                        </p>
                                         <p className="text-xs text-white/60">
                                             {participant.approved
                                                 ? `Подтверждено: ${(participant.hours_minutes ?? 0) / 60} ч`
@@ -825,9 +835,9 @@ export default function AdminPage() {
             )}
 
             {activeTab === "broadcasts" && (
-                <section className="min-w-0 rounded-2xl bg-sec p-4">
+                <section className="w-full min-w-0 max-w-full rounded-2xl bg-sec p-4">
                     <h2 className="mb-3 text-lg">Рассылка и напоминания</h2>
-                    <form className="flex min-w-0 flex-col gap-4" onSubmit={sendBroadcast}>
+                    <form className="flex w-full min-w-0 max-w-full flex-col gap-4" onSubmit={sendBroadcast}>
                         <label className="flex flex-col gap-2 text-sm">
                             Кому отправить
                             <select
