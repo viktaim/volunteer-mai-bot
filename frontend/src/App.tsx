@@ -6,6 +6,7 @@ import HomePage from "./pages/HomePage";
 import { BottomMenu } from "./components/BottomMenu";
 import RatingPage from "./pages/RatingPage";
 import GamePage from "./pages/GamePage";
+import SettingsPage from "./pages/SettingsPage";
 import { getTelegramUser } from "./telegram";
 
 export default function App() {
@@ -36,6 +37,7 @@ export default function App() {
                             <Route path="/" element={<HomePage user={user} />} />
                             <Route path="/game" element={<GamePage />} />
                             <Route path="/rating" element={<RatingPage />} />
+                            <Route path="/settings" element={<SettingsPage />} />
                         </Routes>
                     </div>
 

@@ -391,7 +391,13 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 ),
                 VolunteerProfile(
                     user_id=public_user.id,
-                    preferences={"stats_visibility": "public"},
+                    preferences={
+                        "stats_visibility": "public",
+                        "show_faculty": True,
+                        "faculty": "Engineering",
+                        "show_course": True,
+                        "course": "1",
+                    },
                 ),
                 Registration(user_id=volunteer.id, event_id=event.id),
                 VolunteerHour(
@@ -488,6 +494,15 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
                     {item["telegram_id"] for item in rating_data},
                     {volunteer_id, 921},
                 )
+                rating_by_user = {
+                    item["telegram_id"]: item for item in rating_data
+                }
+                self.assertIsNone(rating_by_user[volunteer_id]["photo_url"])
+                self.assertEqual(
+                    rating_by_user[921]["photo_url"], f"/avatar/{921}"
+                )
+                self.assertEqual(rating_by_user[921]["faculty"], "Engineering")
+                self.assertEqual(rating_by_user[921]["course"], "1")
 
                 public_users = await client.get("/volunteer_users.json")
                 public_data = await public_users.json()

@@ -1,5 +1,6 @@
 import IconButton from "./IconButton";
 import settingsIcon from "../assets/settings.svg";
+import { useNavigate } from "react-router-dom";
 
 
 type ProfileNodeProps = {
@@ -11,6 +12,8 @@ type ProfileNodeProps = {
 };
 
 export default function ProfileNode({ user }: ProfileNodeProps) {
+  const navigate = useNavigate();
+
   return (
     <div className="flex w-full items-center gap-3 rounded-4xl bg-sec p-4 text-white">
       <div className="flex w-full items-center gap-3">
@@ -30,7 +33,11 @@ export default function ProfileNode({ user }: ProfileNodeProps) {
           : user?.first_name ?? "Никнейм"}
       </span>
       </div>
-      <IconButton icon={settingsIcon} onClick={() => {console.log("Кликнуто");}} />
+      <IconButton
+        icon={settingsIcon}
+        ariaLabel="Настройки профиля"
+        onClick={() => navigate("/settings")}
+      />
     </div>
   );
 }
