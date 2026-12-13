@@ -13,49 +13,25 @@ interface EventData {
 }
 
 export default function HomePage({ user }: { user?: TelegramUser }) {
-    const [eventsResult, setEventsResult] = useState<{
-        userId: number;
-        events: EventData[];
-    } | null>(null);
-    const [requestError, setRequestError] = useState<{
-        userId: number;
-        message: string;
-    } | null>(null);
-    const userId = user?.id;
+    const [events, setEvents] = useState<EventData[] | null>(null);
+    const [requestError, setRequestError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (userId === undefined) return;
-
         const controller = new AbortController();
         apiRequest<EventData[]>("/events", { signal: controller.signal })
-            .then((events) => setEventsResult({
-                userId,
-                events: events.filter((event) => event.registered),
-            }))
+            .then((result) => {
+                setEvents(result.filter((event) => event.registered));
+            })
             .catch((error: unknown) => {
                 if (controller.signal.aborted) return;
                 console.error(error);
-                setRequestError({
-                    userId,
-                    message: error instanceof Error
-                        ? error.message
-                        : "Не удалось загрузить мероприятия.",
-                });
+                setRequestError(error instanceof Error
+                    ? error.message
+                    : "Не удалось загрузить мероприятия.");
             });
 
         return () => controller.abort();
-    }, [userId]);
-
-    const error = userId === undefined
-        ? "Откройте приложение через Telegram."
-        : requestError?.userId === userId
-            ? requestError.message
-            : null;
-    const data = userId === undefined
-        ? []
-        : eventsResult?.userId === userId
-            ? eventsResult.events
-            : null;
+    }, []);
 
     return (
         <div className="flex flex-col items-start gap-6">
@@ -68,12 +44,12 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
                     Ближайшие мероприятия
                 </h1>
 
-                {error ? (
-                    <p className="text-white">{error}</p>
-                ) : data === null ? (
+                {requestError ? (
+                    <p className="text-white">{requestError}</p>
+                ) : events === null ? (
                     <p className="text-white">Загрузка...</p>
-                ) : data.length ? (
-                    data.map((event) => (
+                ) : events.length ? (
+                    events.map((event) => (
                         <EventNode
                             key={event.event_id}
                             date={event.date}
