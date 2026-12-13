@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
+import Skeleton from "../components/Skeleton";
 import { apiRequest } from "../telegram";
 
 interface AdminEvent {
@@ -38,7 +39,7 @@ interface ParticipantsData {
     volunteer_minutes: number;
     participants: {
         telegram_id: number;
-        username: string | null;
+        username?: string | null;
         first_name: string;
         hours_minutes: number | null;
         approved: boolean;
@@ -60,6 +61,7 @@ const areas = [
 
 const inputClass =
     "box-border min-w-0 w-full max-w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
+const dateTimeInputClass = `${inputClass} block min-h-11 appearance-none`;
 const buttonClass =
     "rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm text-white disabled:opacity-50";
 
@@ -445,7 +447,28 @@ export default function AdminPage() {
     }
 
     if (access === "loading") {
-        return <p className="text-white">Загрузка панели администратора…</p>;
+        return (
+            <div className="flex w-full flex-col gap-5 pb-4 text-white">
+                <Skeleton className="h-5 w-20" />
+                <Skeleton className="h-7 w-56" />
+                <div className="grid grid-cols-3 gap-2">
+                    {[0, 1, 2].map((tab) => (
+                        <Skeleton key={tab} className="h-9 rounded-xl" />
+                    ))}
+                </div>
+                <div className="rounded-2xl bg-sec p-4">
+                    <Skeleton className="mb-4 h-6 w-52" />
+                    <div className="flex flex-col gap-4">
+                        {[0, 1, 2, 3].map((field) => (
+                            <div key={field} className="flex flex-col gap-2">
+                                <Skeleton className="h-4 w-28" />
+                                <Skeleton className="h-11 w-full rounded-xl" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
     }
     if (access === "denied") {
         return (
@@ -517,7 +540,7 @@ export default function AdminPage() {
                             <label className="flex flex-col gap-2 text-sm">
                                 Дата и время
                                 <input
-                                    className={inputClass}
+                                    className={dateTimeInputClass}
                                     type="datetime-local"
                                     required
                                     value={eventForm.date}
@@ -635,7 +658,7 @@ export default function AdminPage() {
                                         <label className="flex flex-col gap-2 text-sm">
                                             Время отправки
                                             <input
-                                                className={inputClass}
+                                                className={dateTimeInputClass}
                                                 type="datetime-local"
                                                 required
                                                 value={eventForm.announcement_at}
@@ -768,7 +791,21 @@ export default function AdminPage() {
                         <p role="alert" className="mt-3 text-sm text-red-200">{participantsError}</p>
                     )}
                     {orderedEvents.length > 0 && !currentParticipants && !participantsError ? (
-                        <p className="mt-3 text-sm text-white/70">Загрузка участников…</p>
+                        <div className="mt-4 flex flex-col gap-3">
+                            {[0, 1, 2].map((participant) => (
+                                <div
+                                    key={participant}
+                                    className="flex flex-col gap-3 rounded-xl bg-black/10 p-3"
+                                >
+                                    <Skeleton className="h-5 w-40" />
+                                    <Skeleton className="h-4 w-36" />
+                                    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                                        <Skeleton className="h-11 rounded-xl" />
+                                        <Skeleton className="h-11 w-28 rounded-xl" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     ) : currentParticipants?.participants.length ? (
                         <div className="mt-4 flex flex-col gap-3">
                             {currentParticipants.participants.map((participant) => (
@@ -877,7 +914,7 @@ export default function AdminPage() {
                         <label className="flex flex-col gap-2 text-sm">
                             Время отправки{audience === "event_registrants" ? "" : " (пусто — отправить сейчас)"}
                             <input
-                                className={inputClass}
+                                className={dateTimeInputClass}
                                 type="datetime-local"
                                 required={audience === "event_registrants"}
                                 value={broadcastAt}

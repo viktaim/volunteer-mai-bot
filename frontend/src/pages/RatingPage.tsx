@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import TopThreeRating from "../components/TopThreeRating";
 import RatingNode from "../components/RatingNode";
+import Skeleton from "../components/Skeleton";
 import { apiRequest } from "../telegram";
 
 interface UserData {
@@ -39,7 +40,36 @@ export default function RatingPage() {
             {error ? (
                 <p role="alert" className="text-white">{error}</p>
             ) : data === null ? (
-                <p className="text-white">Загрузка рейтинга...</p>
+                <>
+                    <div className="flex w-full items-end justify-center gap-2 rounded-3xl bg-sec px-2 pt-8">
+                        {[3, 1, 2].map((place) => (
+                            <div key={place} className="flex flex-1 flex-col items-center gap-1">
+                                <Skeleton className="h-5 w-full max-w-20" />
+                                <Skeleton
+                                    className={`w-full max-w-15 ${
+                                        place === 1 ? "h-40" : place === 2 ? "h-30" : "h-25"
+                                    }`}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    <div className="w-full">
+                        {[0, 1, 2, 3].map((item) => (
+                            <div
+                                key={item}
+                                className="flex w-full items-center gap-3 border-y border-sec p-3"
+                            >
+                                <Skeleton className="h-6 w-8" />
+                                <Skeleton className="size-9 shrink-0 rounded-full" />
+                                <div className="min-w-0 flex-1">
+                                    <Skeleton className="h-5 w-32" />
+                                    <Skeleton className="mt-2 h-3 w-24" />
+                                </div>
+                                <Skeleton className="h-6 w-14" />
+                            </div>
+                        ))}
+                    </div>
+                </>
             ) : data.length === 0 ? (
                 <p className="text-white">Пока нет участников с открытой статистикой.</p>
             ) : (

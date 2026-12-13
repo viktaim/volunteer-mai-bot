@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
+import Skeleton from "../components/Skeleton";
 import { apiRequest } from "../telegram";
 
 interface ReminderBefore {
@@ -193,7 +194,25 @@ export default function SettingsPage() {
     }
 
     if (!settings) {
-        return <p className="text-white">Загрузка настроек...</p>;
+        return (
+            <div className="flex w-full flex-col items-start gap-5 pb-4 text-white">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-7 w-48" />
+                {[0, 1, 2, 3].map((section) => (
+                    <div key={section} className="w-full rounded-2xl bg-sec p-4">
+                        <Skeleton className="mb-4 h-6 w-40" />
+                        <div className="flex flex-col gap-4">
+                            {[0, 1, 2].map((field) => (
+                                <div key={field} className="flex flex-col gap-2">
+                                    <Skeleton className="h-4 w-32" />
+                                    <Skeleton className="h-11 w-full rounded-xl" />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
     }
 
     return (
