@@ -1030,6 +1030,21 @@ async def miniapp_rating(request: web.Request):
                 "first_name": user.first_name,
                 "username": user.username,
                 "score": float(user.score),
+                "photo_url": (
+                    f"/avatar/{user.telegram_id}"
+                    if preferences["show_photo"]
+                    else None
+                ),
+                "faculty": (
+                    preferences["faculty"]
+                    if preferences["show_faculty"]
+                    else None
+                ),
+                "course": (
+                    preferences["course"]
+                    if preferences["show_course"]
+                    else None
+                ),
             })
     return web.json_response(data)
 

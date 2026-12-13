@@ -22,36 +22,64 @@ export default function EventNode({
     date,
     title,
     description,
+    registered,
+    registeredCount,
+    capacity,
+    isPending,
+    onToggleRegistration,
 }: {
     date: string;
     title: string;
     description: string;
+    registered: boolean;
+    registeredCount: number;
+    capacity: number | null;
+    isPending: boolean;
+    onToggleRegistration: () => void;
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const formatted = formatDate(date);
+    const isFull = capacity !== null && registeredCount >= capacity;
 
     return (
         <>
-            <div className="flex w-full items-center justify-between gap-3 border-y border-sec p-3 text-white">
+            <div className="flex w-full flex-col gap-3 border-y border-sec p-3 text-white">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-[76px] shrink-0 flex-col items-center justify-center text-center text-sm">
+                            <span>{formatted.date}</span>
+                            <span>{formatted.time}</span>
+                        </div>
 
-                <div className="flex min-w-0 items-center gap-3">
-
-                    <div className="flex min-w-[76px] shrink-0 flex-col items-center justify-center text-center text-sm">
-                        <span>{formatted.date}</span>
-                        <span>{formatted.time}</span>
+                        <h3 className="min-w-0">{title}</h3>
                     </div>
 
-                    <h3 className="min-w-0">{title}</h3>
-
-                </div>
-
-                <div className="flex size-6 shrink-0 items-center justify-center">
                     <IconButton
                         icon={infoIcon}
+                        ariaLabel={`Информация о мероприятии: ${title}`}
                         onClick={() => setIsOpen(true)}
                     />
                 </div>
 
+                <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm text-white/70">
+                        Участников: {registeredCount}{capacity === null ? "" : ` / ${capacity}`}
+                    </span>
+                    <button
+                        type="button"
+                        disabled={isPending || (!registered && isFull)}
+                        onClick={onToggleRegistration}
+                        className="rounded-xl bg-white/15 px-3 py-2 text-sm disabled:opacity-50"
+                    >
+                        {isPending
+                            ? "Обновление..."
+                            : registered
+                                ? "Отменить запись"
+                                : isFull
+                                    ? "Мест нет"
+                                    : "Записаться"}
+                    </button>
+                </div>
             </div>
 
             {isOpen && (

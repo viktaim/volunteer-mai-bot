@@ -10,17 +10,39 @@ interface EventData {
     title: string;
     description: string;
     registered: boolean;
+    registered_count: number;
+    capacity: number | null;
+}
+
+interface DashboardData {
+    profile: {
+        username: string | null;
+        first_name: string;
+        score: number;
+        rating_rank: number;
+    };
+    hours: {
+        approved_hours: number;
+        pending_hours: number;
+    };
 }
 
 export default function HomePage({ user }: { user?: TelegramUser }) {
     const [events, setEvents] = useState<EventData[] | null>(null);
+    const [dashboard, setDashboard] = useState<DashboardData | null>(null);
     const [requestError, setRequestError] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [pendingEventId, setPendingEventId] = useState<number | null>(null);
 
     useEffect(() => {
         const controller = new AbortController();
-        apiRequest<EventData[]>("/events", { signal: controller.signal })
-            .then((result) => {
-                setEvents(result.filter((event) => event.registered));
+        Promise.all([
+            apiRequest<DashboardData>("/me/dashboard", { signal: controller.signal }),
+            apiRequest<EventData[]>("/events", { signal: controller.signal }),
+        ])
+            .then(([dashboardData, eventData]) => {
+                setDashboard(dashboardData);
+                setEvents(eventData);
             })
             .catch((error: unknown) => {
                 if (controller.signal.aborted) return;
@@ -33,11 +55,72 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
         return () => controller.abort();
     }, []);
 
+    async function toggleRegistration(event: EventData) {
+        setPendingEventId(event.event_id);
+        setActionError(null);
+        try {
+            const registered = !event.registered;
+            await apiRequest<{ registered: boolean }>(
+                `/events/${event.event_id}/registrations`,
+                registered
+                    ? {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: "{}",
+                    }
+                    : { method: "DELETE" },
+            );
+            setEvents((current) => current?.map((item) => item.event_id === event.event_id
+                ? {
+                    ...item,
+                    registered,
+                    registered_count: Math.max(
+                        0,
+                        item.registered_count + (registered ? 1 : -1),
+                    ),
+                }
+                : item) ?? null);
+        } catch (error) {
+            console.error(error);
+            setActionError(error instanceof Error
+                ? error.message
+                : "Не удалось изменить запись на мероприятие.");
+        } finally {
+            setPendingEventId(null);
+        }
+    }
+
+    const profileUser = {
+        ...user,
+        first_name: dashboard?.profile.first_name ?? user?.first_name,
+        username: dashboard?.profile.username ?? user?.username,
+    };
+
     return (
         <div className="flex flex-col items-start gap-6">
             <h1 className="text-xl text-white">Ваш профиль</h1>
 
-            <ProfileNode user={user} />
+            <ProfileNode user={profileUser} />
+
+            {dashboard && (
+                <div className="grid w-full grid-cols-2 gap-3 text-white">
+                    <div className="rounded-2xl bg-sec p-4">
+                        <p className="text-sm text-white/70">Рейтинг</p>
+                        <p className="mt-1 text-xl">
+                            {dashboard.profile.score} баллов · #{dashboard.profile.rating_rank}
+                        </p>
+                    </div>
+                    <div className="rounded-2xl bg-sec p-4">
+                        <p className="text-sm text-white/70">Часы волонтёрства</p>
+                        <p className="mt-1 text-xl">
+                            {dashboard.hours.approved_hours} подтверждено
+                        </p>
+                        <p className="text-sm text-white/70">
+                            {dashboard.hours.pending_hours} на проверке
+                        </p>
+                    </div>
+                </div>
+            )}
 
             <div className="w-full">
                 <h1 className="mb-2 text-xl text-white">
@@ -45,7 +128,7 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
                 </h1>
 
                 {requestError ? (
-                    <p className="text-white">{requestError}</p>
+                    <p role="alert" className="text-white">{requestError}</p>
                 ) : events === null ? (
                     <p className="text-white">Загрузка...</p>
                 ) : events.length ? (
@@ -55,11 +138,17 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
                             date={event.date}
                             title={event.title}
                             description={event.description}
+                            registered={event.registered}
+                            registeredCount={event.registered_count}
+                            capacity={event.capacity}
+                            isPending={pendingEventId === event.event_id}
+                            onToggleRegistration={() => toggleRegistration(event)}
                         />
                     ))
                 ) : (
-                    <p className="text-white">Вы пока не записаны на мероприятия.</p>
+                    <p className="text-white">Ближайших мероприятий пока нет.</p>
                 )}
+                {actionError && <p role="alert" className="mt-3 text-red-200">{actionError}</p>}
             </div>
         </div>
     );
