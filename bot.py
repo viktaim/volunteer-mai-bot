@@ -82,19 +82,15 @@ main_keyboard = [
     [KeyboardButton(text="⚙️ Настройки")],
 ]
 main_kb = ReplyKeyboardMarkup(keyboard=main_keyboard, resize_keyboard=True)
-webapp_kb: ReplyKeyboardMarkup | None = None
+webapp_kb: InlineKeyboardMarkup | None = None
 if WEBAPP_URL:
-    webapp_kb = ReplyKeyboardMarkup(
-        keyboard=[
-            *main_keyboard,
-            [
-                KeyboardButton(
-                    text="🌐 Открыть приложение",
-                    web_app=WebAppInfo(url=WEBAPP_URL),
-                )
-            ],
-        ],
-        resize_keyboard=True,
+    webapp_kb = InlineKeyboardMarkup(
+        inline_keyboard=[[
+            InlineKeyboardButton(
+                text="🌐 Открыть приложение",
+                web_app=WebAppInfo(url=WEBAPP_URL),
+            )
+        ]]
     )
 
 
@@ -111,12 +107,11 @@ async def cmd_start(message: Message):
         text = f"Привет, {name}! Вы зарегистрированы как волонтёр 🎉"
     else:
         text = f"С возвращением, {name}! 👋"
-    reply_markup = (
-        webapp_kb
-        if message.chat.type == "private" and webapp_kb is not None
-        else main_kb
-    )
-    await message.answer(text, reply_markup=reply_markup)
+    if message.chat.type == "private" and webapp_kb is not None:
+        await message.answer(text, reply_markup=webapp_kb)
+        await message.answer("Меню команд:", reply_markup=main_kb)
+    else:
+        await message.answer(text, reply_markup=main_kb)
 
 
 # ---------- Список мероприятий ----------

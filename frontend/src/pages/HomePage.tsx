@@ -35,7 +35,7 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
 
     return (
         <div className="flex flex-col items-start gap-6">
-            <h1 className="text-xl text-white">Ваш профиль validate</h1>
+            <h1 className="text-xl text-white">Ваш профиль</h1>
 
             <ProfileNode user={user} />
 
