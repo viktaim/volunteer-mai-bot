@@ -251,16 +251,11 @@ async def create_event(
     session.add(event)
     await session.commit()
     if event.auto_announce:
-        message = event.announcement_text or (
-            f"Новое мероприятие: {event.title}\n"
-            f"Дата: {event.starts_at:%d.%m.%Y %H:%M}\n"
-            f"{event.description or ''}"
-        )
         await create_notification_batch(
             session,
             kind="event_announcement",
             audience="all_users",
-            message=message,
+            message=_event_announcement_message(event),
             scheduled_at=event.announcement_at or datetime.now(),
             event_id=event.id,
         )
@@ -292,6 +287,23 @@ def _format_event_time(event: Event, preferences: dict) -> str:
         "iso_24h": "%Y-%m-%d %H:%M",
     }
     return local_time.strftime(formats.get(preferences.get("date_format"), "%d.%m.%Y %H:%M"))
+
+
+def _event_announcement_message(event: Event) -> str:
+    lines = [
+        "📢 Анонс от организаторов",
+        "",
+        f"📌 {event.title}",
+        f"🗓 {_format_event_time(event, {'timezone': 'Europe/Moscow'})}",
+    ]
+    if event.location:
+        lines.append(f"📍 {event.location}")
+
+    body = event.announcement_text or event.description
+    if body:
+        lines.extend(["", body.strip()])
+    lines.extend(["", "Записаться можно в Mini App."])
+    return "\n".join(lines)
 
 
 async def _replace_reminder_notification(
@@ -723,11 +735,7 @@ async def update_event_notifications(
     elif pending_batches:
         scheduled_at = announcement_at or datetime.now()
         for batch in pending_batches:
-            batch.message = announcement_text or (
-                f"Новое мероприятие: {event.title}\n"
-                f"Дата: {event.starts_at:%d.%m.%Y %H:%M}\n"
-                f"{event.description or ''}"
-            )
+            batch.message = _event_announcement_message(event)
             batch.scheduled_at = scheduled_at
             sent_user_ids = set(await session.scalars(
                 select(Notification.user_id).where(
@@ -754,16 +762,11 @@ async def update_event_notifications(
                     scheduled_at=scheduled_at,
                 ))
     elif auto_announce and not was_auto_announce:
-        message = announcement_text or (
-            f"Новое мероприятие: {event.title}\n"
-            f"Дата: {event.starts_at:%d.%m.%Y %H:%M}\n"
-            f"{event.description or ''}"
-        )
         await create_notification_batch(
             session,
             kind="event_announcement",
             audience="all_users",
-            message=message,
+            message=_event_announcement_message(event),
             scheduled_at=announcement_at or datetime.now(),
             event_id=event.id,
         )
