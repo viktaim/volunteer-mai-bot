@@ -57,6 +57,7 @@ const weekdays = [
 
 const inputClass =
     "box-border min-w-0 max-w-full w-full rounded-xl border border-white/15 bg-black/15 px-3 py-2 text-base text-white";
+const timeInputClass = `${inputClass} block min-h-11 appearance-none`;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
@@ -240,18 +241,6 @@ export default function SettingsPage() {
                             <option value="iso_24h">ГГГГ-ММ-ДД, 24 часа</option>
                         </select>
                     </label>
-                    <label className="flex flex-col gap-2 text-sm">
-                        Тема
-                        <select
-                            className={inputClass}
-                            value={settings.theme}
-                            onChange={(event) => updateSetting("theme", event.target.value as ProfileSettings["theme"])}
-                        >
-                            <option value="system">Системная</option>
-                            <option value="dark">Тёмная</option>
-                            <option value="light">Светлая</option>
-                        </select>
-                    </label>
                 </Section>
 
                 <Section title="Предпочтения для мероприятий">
@@ -286,10 +275,10 @@ export default function SettingsPage() {
                         </div>
                     </div>
                     <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
-                        <label className="flex flex-col gap-2 text-sm">
+                        <label className="flex min-w-0 flex-col gap-2 text-sm">
                             Удобное время с
                             <input
-                                className={inputClass}
+                                className={timeInputClass}
                                 type="time"
                                 value={settings.preferred_time?.start ?? ""}
                                 onChange={(event) => updateSetting("preferred_time", {
@@ -298,10 +287,10 @@ export default function SettingsPage() {
                                 })}
                             />
                         </label>
-                        <label className="flex flex-col gap-2 text-sm">
+                        <label className="flex min-w-0 flex-col gap-2 text-sm">
                             до
                             <input
-                                className={inputClass}
+                                className={timeInputClass}
                                 type="time"
                                 value={settings.preferred_time?.end ?? ""}
                                 onChange={(event) => updateSetting("preferred_time", {

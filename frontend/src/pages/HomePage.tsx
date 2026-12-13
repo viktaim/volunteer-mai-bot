@@ -103,22 +103,35 @@ export default function HomePage({ user }: { user?: TelegramUser }) {
             <ProfileNode user={profileUser} />
 
             {dashboard && (
-                <div className="grid w-full grid-cols-2 gap-3 text-white">
-                    <div className="rounded-2xl bg-sec p-4">
-                        <p className="text-sm text-white/70">Рейтинг</p>
-                        <p className="mt-1 text-xl">
-                            {dashboard.profile.score} баллов · #{dashboard.profile.rating_rank}
+                <div className="flex w-full flex-col gap-3 text-white">
+                    <section className="flex min-w-0 items-center justify-between gap-4 rounded-2xl bg-sec p-4">
+                        <div>
+                            <p className="text-sm text-white/70">Рейтинг</p>
+                            <p className="mt-1 text-sm text-white/70">
+                                место #{dashboard.profile.rating_rank}
+                            </p>
+                        </div>
+                        <p className="text-2xl font-medium tabular-nums">
+                            {dashboard.profile.score} баллов
                         </p>
-                    </div>
-                    <div className="rounded-2xl bg-sec p-4">
-                        <p className="text-sm text-white/70">Часы волонтёрства</p>
-                        <p className="mt-1 text-xl">
-                            {dashboard.hours.approved_hours} подтверждено
-                        </p>
-                        <p className="text-sm text-white/70">
-                            {dashboard.hours.pending_hours} на проверке
-                        </p>
-                    </div>
+                    </section>
+                    <section className="min-w-0 rounded-2xl bg-sec p-4">
+                        <h2 className="text-sm text-white/70">Часы волонтёрства</h2>
+                        <div className="mt-3 grid grid-cols-2 gap-3">
+                            <div className="min-w-0 rounded-xl bg-black/10 p-3">
+                                <p className="text-2xl font-medium tabular-nums">
+                                    {dashboard.hours.approved_hours}
+                                </p>
+                                <p className="mt-1 text-xs text-white/70">подтверждено</p>
+                            </div>
+                            <div className="min-w-0 rounded-xl bg-black/10 p-3">
+                                <p className="text-2xl font-medium tabular-nums">
+                                    {dashboard.hours.pending_hours}
+                                </p>
+                                <p className="mt-1 text-xs text-white/70">на проверке</p>
+                            </div>
+                        </div>
+                    </section>
                 </div>
             )}
 
