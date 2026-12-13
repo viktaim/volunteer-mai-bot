@@ -225,9 +225,11 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
             await session.commit()
             event = await create_event(
                 session,
-                datetime.now() + timedelta(days=2),
+                datetime(2027, 1, 15, 16, 23),
                 "Community garden",
                 "Planting day",
+                location="Main square",
+                announcement_text="Bring gloves and comfortable clothes.",
             )
             announcements = list(await session.scalars(
                 select(Notification).where(
@@ -235,6 +237,15 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 )
             ))
             self.assertEqual(len(announcements), 2)
+            self.assertEqual(
+                announcements[0].message,
+                "📢 Анонс от организаторов\n\n"
+                "📌 Community garden\n"
+                "🗓 15.01.2027 19:23\n"
+                "📍 Main square\n\n"
+                "Bring gloves and comfortable clothes.\n\n"
+                "Записаться можно в Mini App.",
+            )
 
             await join_event(session, first.id, event.id)
             batch = await create_notification_batch(
@@ -593,7 +604,11 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
         import api
 
         token = "test-miniapp-token"
-        user_data = {"id": 707, "first_name": "Mini App User"}
+        user_data = {
+            "id": 707,
+            "username": "miniapp_user",
+            "first_name": "Mini App User",
+        }
         init_data = _signed_init_data(user_data, token)
         async with self.session_factory() as session:
             user = User(telegram_id=707, first_name="Mini App User")
@@ -670,6 +685,16 @@ class BackendWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(confirmed.status, 200)
                 self.assertEqual((await confirmed.json())["hours_minutes"], 90)
+
+                participants = await client.get(
+                    f"/api/v1/events/{event_id}/hours",
+                    headers=headers,
+                )
+                self.assertEqual(participants.status, 200)
+                self.assertEqual(
+                    (await participants.json())["participants"][0]["username"],
+                    "miniapp_user",
+                )
 
                 hours = await client.get("/api/v1/me/hours", headers=headers)
                 self.assertEqual((await hours.json())["total_hours"], 1.5)
