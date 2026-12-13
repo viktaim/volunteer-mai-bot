@@ -1,3 +1,8 @@
+import {
+    LaunchParamsRetrieveError,
+    retrieveRawInitData,
+} from "@tma.js/bridge";
+
 export interface TelegramUser {
     id: number;
     username?: string;
@@ -16,9 +21,6 @@ interface TelegramWebApp {
     };
 }
 
-const INIT_DATA_STORAGE_KEY = "telegram-mini-app-init-data";
-let cachedInitData: string | undefined;
-
 declare global {
     interface Window {
         Telegram?: {
@@ -30,30 +32,18 @@ declare global {
 export function getTelegramInitData(): string | undefined {
     const sdkInitData = window.Telegram?.WebApp?.initData;
     if (sdkInitData) return sdkInitData;
-    if (cachedInitData) return cachedInitData;
 
     try {
-        return window.sessionStorage.getItem(INIT_DATA_STORAGE_KEY) || undefined;
+        return retrieveRawInitData();
     } catch (error) {
-        console.error("Could not read cached Telegram Mini App initData.", error);
-        return undefined;
+        if (error instanceof LaunchParamsRetrieveError) return undefined;
+        throw error;
     }
 }
 
 export function initializeTelegramLaunchData(): void {
     const launchParams = new URLSearchParams(window.location.hash.slice(1));
-    const initData = window.Telegram?.WebApp?.initData
-        || launchParams.get("tgWebAppData")
-        || undefined;
-
-    if (initData) {
-        cachedInitData = initData;
-        try {
-            window.sessionStorage.setItem(INIT_DATA_STORAGE_KEY, initData);
-        } catch (error) {
-            console.error("Could not cache Telegram Mini App initData.", error);
-        }
-    }
+    getTelegramInitData();
 
     if (launchParams.has("tgWebAppData")) {
         window.history.replaceState(
@@ -97,7 +87,9 @@ export async function apiRequest<T>(
 ): Promise<T> {
     const initData = getTelegramInitData();
     if (!initData) {
-        throw new Error("Откройте приложение через Telegram.");
+        throw new Error(
+            "Telegram Web App не передал данные авторизации (initData).",
+        );
     }
 
     const headers = new Headers(options.headers);
